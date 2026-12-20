@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Floor — Family Picture Duel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff;font-family:Arial,sans-serif;background:radial-gradient(ellipse at top,#174a91,#07152f 58%,#020713);min-height:100vh}
+header{padding:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #427bd2}
+.logo{font-size:clamp(30px,5vw,48px);font-weight:1000;letter-spacing:3px;color:#ffd04a;text-shadow:0 0 15px #e99b14}.sub{font-size:11px;letter-spacing:4px;color:#b9d8ff}
+main{max-width:1150px;margin:auto;padding:18px}.panel{background:linear-gradient(145deg,#102b59,#06142f);border:1px solid #397de8;border-radius:14px;padding:16px;box-shadow:0 0 18px #1261d644;margin-bottom:15px}
+h2{margin:0 0 12px;color:#ffd04a}.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}input{width:100%;padding:9px;border-radius:7px;border:1px solid #5185c9;background:#071a39;color:white}
+button{border:0;border-radius:8px;padding:11px 15px;font-weight:900;cursor:pointer}.gold{background:linear-gradient(110deg,#ffbd25,#ffe58a,#d88a00);color:#17101a}.blue{background:linear-gradient(140deg,#1768d8,#073478);border:1px solid #68a8ff;color:white}.red{background:#a52b3c;color:white}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.tile{min-height:105px;border:2px solid #498be9;border-radius:10px;background:linear-gradient(145deg,#1766d4,#08275a);color:white;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.tile strong{font-size:15px}.tile span{font-size:12px}.tile em{font-size:24px;font-style:normal}.tile:disabled{opacity:.65}.tile.selected{border:3px solid #ffd34d;box-shadow:0 0 15px #ffbf32}
+.cols{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}.clocks{display:flex;gap:12px;align-items:center}.clock{flex:1;text-align:center;background:#12386e;border-radius:9px;padding:10px}.clock b{font-size:36px;display:block;color:#ffd34a}.photo{width:100%;height:260px;object-fit:cover;border:2px solid #6eaeff;border-radius:10px;background:#122c53}.bar{height:7px;background:#18345b;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#13c6ff,#ffd34a)}.hidden{display:none!important}.muted{color:#bdd6fa;font-size:13px}.history{font-size:13px;color:#d9e8ff;line-height:1.8}
+@media(max-width:650px){.board{grid-template-columns:repeat(3,1fr)}.cols{grid-template-columns:1fr}.photo{height:210px}}
+</style></head>
+<body>
+<header><div><div class="logo">THE FLOOR</div><div class="sub">THE FAMILY PICTURE DUEL</div></div><div>12 PLAYERS · 45-SECOND DUELS</div></header>
+<main>
+<section class="panel" id="setup"><h2>Game night setup</h2><p class="muted">Edit player names, then start the game. Use first names only if you plan to share the link publicly.</p><div class="names" id="names"></div><p><button class="gold" id="start">START THE FLOOR</button></p></section>
+<section id="game" class="hidden">
+<div class="panel"><h2>THE FLOOR BOARD</h2><p class="muted">Tap a square that touches your territory by an edge. Diagonal squares do not count.</p><div class="board" id="board"></div></div>
+<div class="cols">
+<section class="panel"><h2>PICTURE DUEL</h2><div id="idle" class="muted">Choose an eligible neighboring square to begin a duel.</div>
+<div id="duel" class="hidden"><div class="clocks"><div class="clock"><span id="name1"></span><b id="time1">45</b><small>SECONDS</small><div class="bar"><i id="bar1" style="width:100%"></i></div></div><b>VS</b><div class="clock"><span id="name2"></span><b id="time2">45</b><small>SECONDS</small><div class="bar"><i id="bar2" style="width:100%"></i></div></div></div>
+<p id="turn" style="text-align:center;color:#ffd34a;font-weight:bold"></p><img id="picture" class="photo" alt="Picture clue"><h3 style="text-align:center">WHAT IS THIS PICTURE?</h3><div id="answer" class="hidden" style="text-align:center;font-size:25px;color:#ffd34a;font-weight:bold"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="gold" id="correct" style="flex:1">✓ CORRECT</button><button class="red" id="wrong" style="flex:1">✕ WRONG</button></div><p><button class="blue" id="reveal" style="width:100%">Reveal answer</button></p></div>
+<div id="result" class="hidden" style="text-align:center;padding:22px"><h2 id="winner"></h2><p id="resultText"></p><button class="gold" id="continue">CONTINUE</button></div></section>
+<aside class="panel"><h2>LEADERBOARD</h2><div id="leader"></div><hr style="border-color:#315b92;margin:16px 0"><h2>GAME HISTORY</h2><div class="history" id="history">No duels yet.</div><p><button class="blue" id="reset">Reset game</button></p></aside></div>
+</section></main>
+<script>
+const categories=['Sports','Animals','Movies','Food','Geography','Music','Math & Science','Outdoors','College Logos','Video Games','Bowling','Random'];
+const icons=['🏀','🐶','🎬','🍕','🌎','🎸','🔬','🏔️','🏈','🎮','🎳','🚲'];
+const initial=['Owen','Ryan','Lucas','Andrew','Laura','Mark','Grandpa','Grandma','Christine','Callie','Elisa','Doug'];
+const decks=[
+[['Basketball','https://images.unsplash.com/photo-1546519638-68e109498ffc?w=1000'],['Soccer ball','https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=1000'],['Tennis racket','https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=1000']],
+[['Golden retriever','https://images.unsplash.com/photo-1552053831-71594a27632d?w=1000'],['Cat','https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1000'],['Elephant','https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=1000']],
+[['Movie camera','https://images.unsplash.com/photo-1485846234645-a62644f84728?w=1000'],['Clapperboard','https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=1000'],['Cinema','https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=1000']],
+[['Pizza','https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1000'],['Burger','https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=1000'],['Sushi','https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=1000']],
+[['Globe','https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?w=1000'],['Eiffel Tower','https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=1000'],['Pyramids','https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?w=1000']],
+[['Guitar','https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=1000'],['Piano','https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=1000'],['Drum kit','https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?w=1000']],
+[['Microscope','https://images.unsplash.com/photo-1582719471384-894fbb16e074?w=1000'],['Test tubes','https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=1000'],['Planet','https://images.unsplash.com/photo-1614732484003-ef9881555dc3?w=1000']],
+[['Mountains','https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1000'],['Camping tent','https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?w=1000'],['Waterfall','https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=1000']],
+[['Football stadium','https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=1000'],['College campus','https://images.unsplash.com/photo-1562774053-701939374585?w=1000'],['Graduation cap','https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1000']],
+[['Game controller','https://images.unsplash.com/photo-1605901309584-818e25960a8f?w=1000'],['Arcade machine','https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1000'],['Gaming setup','https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=1000']],
+[['Bowling pins','https://images.unsplash.com/photo-1538511726632-4b6e3b5c5f9b?w=1000'],['Bowling lane','https://images.unsplash.com/photo-1511192336575-5a79af67a629?w=1000'],['Bowling ball','https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1000']],
+[['Bicycle','https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=1000'],['Coffee','https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=1000'],['Watch','https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=1000']]
+];
+let names=[...initial],owners=initial.map((_,i)=>i),remaining=[45,45],duel=null,timer=null,history=[];
+const el=id=>document.getElementById(id);
+el('names').innerHTML=initial.map((n,i)=>`<label class="muted">${i+1}.<input maxlength="18" value="${n}" data-player="${i}"></label>`).join('');
+el('start').onclick=()=>{names=[...document.querySelectorAll('[data-player]')].map((x,i)=>x.value.trim()||initial[i]);owners=initial.map((_,i)=>i);history=[];el('setup').classList.add('hidden');el('game').classList.remove('hidden');render();};
+function neighbors(i){let r=Math.floor(i/4),c=i%4,a=[];if(r)a.push(i-4);if(r<2)a.push(i+4);if(c)a.push(i-1);if(c<3)a.push(i+1);return a}
+function render(){el('board').innerHTML=owners.map((o,i)=>`<button class="tile" data-i="${i}"><strong>${names[o]}</strong><span>${categories[o]}</span><em>${icons[o]}</em></button>`).join('');document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>challenge(+b.dataset.i));let scores=names.map((n,i)=>({n,c:owners.filter(o=>o===i).length})).sort((a,b)=>b.c-a.c);el('leader').innerHTML=scores.map((x,i)=>`<p>${i+1}. ${x.n} <b style="float:right;color:#ffd34a">${x.c}</b></p>`).join('');el('history').innerHTML=history.length?history.slice(0,10).map(x=>`<div>🏆 ${x}</div>`).join(''):'No duels yet.'}
+function challenge(i){if(duel)return;let defender=owners[i],mine=owners.map((o,j)=>o===defender?j:-1).filter(j=>j>=0);if(!mine.some(j=>neighbors(j).includes(i))){alert('Choose a square that touches one of your territories by an edge.');return}let challenger=owners[mine[0]];if(challenger===defender)return;duel={challenger,defender,target:i,turn:0,index:0,deck:[...decks[defender]].sort(()=>Math.random()-.5)};remaining=[45,45];el('idle').classList.add('hidden');el('result').classList.add('hidden');el('duel').classList.remove('hidden');el('name1').textContent=names[challenger];el('name2').textContent=names[defender];show();clock();timer=setInterval(tick,1000)}
+function show(){let q=duel.deck[duel.index%duel.deck.length];el('picture').src=q[1];el('picture').alt='Picture clue';el('answer').textContent=q[0];el('answer').classList.add('hidden');el('reveal').textContent='Reveal answer';el('turn').textContent=names[duel.turn===0?duel.challenger:duel.defender]+"'S TURN"}
+function clock(){for(let i=0;i<2;i++){el('time'+(i+1)).textContent=remaining[i];el('bar'+(i+1)).style.width=(remaining[i]/45*100)+'%';el('time'+(i+1)).style.opacity=duel&&duel.turn===i?1:.55}}
+function tick(){if(!duel)return;remaining[duel.turn]--;clock();if(remaining[duel.turn]<=0)finish(1-duel.turn,'ran out of time')}
+function correct(){if(!duel)return;duel.index++;duel.turn=1-duel.turn;show();clock()}
+function wrong(){if(duel)finish(1-duel.turn,'missed a picture')}
+function finish(winner,reason){clearInterval(timer);timer=null;let w=winner===0?duel.challenger:duel.defender,l=winner===0?duel.defender:duel.challenger,cat=categories[duel.defender];if(winner===0)owners[duel.target]=w;history.unshift(`${names[w]} defeated ${names[l]} — ${cat}`);duel=null;el('duel').classList.add('hidden');el('result').classList.remove('hidden');el('winner').textContent=names[w]+' WINS!';el('resultText').textContent=names[l]+' '+reason+'. '+(winner===0?'The territory changes hands!':'The defender keeps the square.');render();if(new Set(owners).size===1){el('winner').textContent=names[owners[0]]+' WINS THE FLOOR!';el('resultText').textContent='Every territory has been claimed.'}}
+el('correct').onclick=correct;el('wrong').onclick=wrong;el('reveal').onclick=()=>{el('answer').classList.toggle('hidden');el('reveal').textContent=el('answer').classList.contains('hidden')?'Reveal answer':'Hide answer'};
+el('continue').onclick=()=>{el('result').classList.add('hidden');el('idle').classList.remove('hidden')};
+el('reset').onclick=()=>{clearInterval(timer);timer=null;duel=null;owners=initial.map((_,i)=>i);remaining=[45,45];history=[];el('duel').classList.add('hidden');el('result').classList.add('hidden');el('idle').classList.remove('hidden');render()};
+</script></body></html>
